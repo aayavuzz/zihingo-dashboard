@@ -27,3 +27,11 @@ export function turkeyWeekdayMon0(d: Date = new Date()): number {
   const jsDay = turkeyShifted(d).getUTCDay(); // 0=Pazar..6=Cumartesi
   return (jsDay + 6) % 7;
 }
+
+// Takvimlerde "bugün"ü işaretlemek için: Türkiye'deki güncel takvim gününü
+// temsil eden Date. Sunucu UTC'de çalıştığından düz new Date() gece
+// 00:00-03:00 arasında bir önceki günü gösteriyordu.
+export function turkeyToday(): Date {
+  const [y, m, d] = turkeyDateStr().split("-").map(Number);
+  return new Date(y, m - 1, d);
+}

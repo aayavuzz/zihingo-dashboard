@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getActorEmail } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { turkeyDateStr } from "@/lib/time";
 
 function str(formData: FormData, key: string) {
   const v = formData.get(key);
@@ -76,7 +77,7 @@ export async function addLesson(teacherId: string, formData: FormData) {
   const lesson = await prisma.lesson.create({
     data: {
       teacherId,
-      date: str(formData, "date") ?? new Date().toISOString().slice(0, 10),
+      date: str(formData, "date") ?? turkeyDateStr(),
       day: str(formData, "day"),
       time: str(formData, "time"),
       groupLabel: str(formData, "groupLabel"),
@@ -121,7 +122,7 @@ export async function toggleLessonPaid(lessonId: string, teacherId: string, paid
     where: { id: lessonId },
     data: {
       paid,
-      paidDate: paid ? new Date().toISOString().slice(0, 10) : null,
+      paidDate: paid ? turkeyDateStr() : null,
       updatedByEmail: await getActorEmail(),
     },
     include: { teacher: true },

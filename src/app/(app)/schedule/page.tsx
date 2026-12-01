@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { Button, Card, LastEditedBy, inputClass, labelClass } from "@/components/ui";
 import { CourseIcon } from "@/lib/course-icons";
 import { GroupMultiSelect } from "@/components/group-multi-select";
+import { turkeyToday } from "@/lib/time";
 import {
   MONTHS_TR,
   WEEKDAYS_SHORT_TR,
@@ -48,7 +49,7 @@ export default async function SchedulePage({
   searchParams: Promise<{ view?: string; y?: string; m?: string; d?: string }>;
 }) {
   const sp = await searchParams;
-  const today = new Date();
+  const today = turkeyToday();
   const view: View =
     sp.view === "day" || sp.view === "week" || sp.view === "year" ? sp.view : "month";
   const y = Number(sp.y) || today.getFullYear();

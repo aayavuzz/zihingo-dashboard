@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { getActorEmail } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { turkeyDateStr } from "@/lib/time";
 
 function str(formData: FormData, key: string) {
   const v = formData.get(key);
@@ -45,7 +46,7 @@ export async function createLead(formData: FormData) {
     await prisma.leadNote.create({
       data: {
         leadId: lead.id,
-        date: str(formData, "noteDate") ?? new Date().toISOString().slice(0, 10),
+        date: str(formData, "noteDate") ?? turkeyDateStr(),
         text: firstNote,
         createdByEmail: await getActorEmail(),
       },
@@ -91,7 +92,7 @@ export async function addLeadNote(leadId: string, formData: FormData) {
   const text = str(formData, "text");
   if (!text) return;
 
-  const date = str(formData, "date") ?? new Date().toISOString().slice(0, 10);
+  const date = str(formData, "date") ?? turkeyDateStr();
   const lead = await prisma.lead.findUnique({ where: { id: leadId } });
 
   await prisma.leadNote.create({

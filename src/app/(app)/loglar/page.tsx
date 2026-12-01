@@ -99,6 +99,7 @@ export default async function LoglarPage({
                 >
                   <span className="text-slate-500 text-xs">
                     {l.createdAt.toLocaleString("tr-TR", {
+                      timeZone: "Europe/Istanbul",
                       day: "2-digit",
                       month: "2-digit",
                       year: "numeric",

@@ -11,6 +11,7 @@ import {
   isSameDate,
   weekdayNameFromDate,
 } from "@/lib/calendar";
+import { turkeyToday } from "@/lib/time";
 import {
   createAppointment,
   deleteAppointment,
@@ -86,7 +87,7 @@ export default async function RandevularPage({
   const sp = await searchParams;
   const view: View = sp.view === "day" || sp.view === "week" ? sp.view : "month";
 
-  const today = new Date();
+  const today = turkeyToday();
   const y = Number(sp.y) || today.getFullYear();
   const m = (Number(sp.m) || today.getMonth() + 1) - 1;
   const d = Number(sp.d) || today.getDate();

@@ -251,8 +251,11 @@ export function LastEditedBy({
   date?: Date | null;
 }) {
   if (!email) return null;
+  // Sunucu UTC'de çalıştığı için saat açıkça Türkiye saatine çevrilmeli,
+  // yoksa 3 saat geri gösteriliyor.
   const dateLabel = date
     ? date.toLocaleString("tr-TR", {
+        timeZone: "Europe/Istanbul",
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
