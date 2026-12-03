@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getActorEmail } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { HEALTH_CONDITIONS } from "@/lib/health-conditions";
 
 function str(formData: FormData, key: string) {
   const v = formData.get(key);
@@ -14,6 +15,12 @@ function str(formData: FormData, key: string) {
 function num(formData: FormData, key: string) {
   const v = str(formData, key);
   return v ? Number(v) : undefined;
+}
+
+// Listede olmayan bir değer gelmesin diye sabit listeye göre süzüyoruz.
+function healthConditions(formData: FormData) {
+  const picked = formData.getAll("healthConditions").filter((v) => typeof v === "string");
+  return HEALTH_CONDITIONS.filter((c) => picked.includes(c));
 }
 
 export async function createStudent(formData: FormData) {
@@ -34,6 +41,7 @@ export async function createStudent(formData: FormData) {
       parentName: str(formData, "parentName"),
       parentPhone: str(formData, "parentPhone"),
       isPreschool: str(formData, "isPreschool") === "on",
+      healthConditions: healthConditions(formData),
       note: str(formData, "note"),
     },
   });
@@ -61,6 +69,7 @@ export async function updateStudent(id: string, formData: FormData) {
       parentName: str(formData, "parentName") ?? null,
       parentPhone: str(formData, "parentPhone") ?? null,
       isPreschool: str(formData, "isPreschool") === "on",
+      healthConditions: healthConditions(formData),
       note: str(formData, "note"),
       updatedByEmail: await getActorEmail(),
     },

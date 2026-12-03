@@ -16,6 +16,11 @@ import {
 import { CourseChip, CourseIcon } from "@/lib/course-icons";
 import { installmentBreakdown } from "@/lib/payments";
 import {
+  HealthBadge,
+  HealthConditionsField,
+  studentNameClass,
+} from "@/components/health-conditions-field";
+import {
   addStudentCourse,
   createStudent,
   deleteStudent,
@@ -129,6 +134,7 @@ export default async function StudentsPage({
                     Okul Öncesi öğrencisi
                   </span>
                 </label>
+                <HealthConditionsField />
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelClass}>Başlangıç Tarihi</label>
@@ -240,13 +246,8 @@ export default async function StudentsPage({
                               <Baby size={12} />
                             </span>
                           )}
-                          <span
-                            className={`font-medium truncate ${
-                              s.isPreschool
-                                ? "bg-gradient-to-r from-pink-600 via-purple-600 to-amber-600 bg-clip-text text-transparent"
-                                : "text-slate-800"
-                            }`}
-                          >
+                          <HealthBadge conditions={s.healthConditions} />
+                          <span className={`font-medium truncate ${studentNameClass(s)}`}>
                             {s.name}
                           </span>
                         </span>
@@ -295,13 +296,8 @@ export default async function StudentsPage({
                             <Baby size={12} />
                           </span>
                         )}
-                        <span
-                          className={`font-medium truncate ${
-                            s.isPreschool
-                              ? "bg-gradient-to-r from-pink-600 via-purple-600 to-amber-600 bg-clip-text text-transparent"
-                              : "text-slate-800"
-                          }`}
-                        >
+                        <HealthBadge conditions={s.healthConditions} />
+                        <span className={`font-medium truncate ${studentNameClass(s)}`}>
                           {s.name}
                         </span>
                       </span>
@@ -485,6 +481,9 @@ export default async function StudentsPage({
                               Okul Öncesi öğrencisi
                             </span>
                           </label>
+                        </div>
+                        <div className="col-span-2 sm:col-span-5">
+                          <HealthConditionsField selected={s.healthConditions} />
                         </div>
                         <div>
                           <label className={labelClass}>Grup</label>

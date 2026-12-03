@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Baby } from "lucide-react";
+import { Baby, HeartPulse } from "lucide-react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import {
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui";
 import { CourseIcon } from "@/lib/course-icons";
 import { installmentBreakdown } from "@/lib/payments";
+import { HealthConditionsField } from "@/components/health-conditions-field";
 import {
   addInstallment,
   deleteInstallment,
@@ -66,6 +67,23 @@ export default async function StudentDetailPage({
         description={student.group?.name ?? "Grup yok"}
         action={<Badge value={student.status} />}
       />
+
+      {student.healthConditions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 -mt-4 mb-4">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 mr-1">
+            <HeartPulse size={13} />
+            Sağlık / Gelişim:
+          </span>
+          {student.healthConditions.map((c) => (
+            <span
+              key={c}
+              className="inline-flex items-center rounded-full bg-rose-50 text-rose-700 ring-1 ring-rose-200 px-2 py-0.5 text-[11px] font-medium"
+            >
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
 
       {student.studentCourses.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 -mt-4 mb-6">
@@ -143,6 +161,7 @@ export default async function StudentDetailPage({
                 Okul Öncesi öğrencisi
               </span>
             </label>
+            <HealthConditionsField selected={student.healthConditions} />
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>Başlangıç Tarihi</label>

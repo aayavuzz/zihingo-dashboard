@@ -71,6 +71,7 @@ model Student {
   parentName  String?
   parentPhone String?
   isPreschool Boolean @default(false)
+  healthConditions String[] @default([]) // src/lib/health-conditions.ts listesinden
   note       String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
