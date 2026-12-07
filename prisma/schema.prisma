@@ -72,6 +72,12 @@ model Student {
   parentPhone String?
   isPreschool Boolean @default(false)
   healthConditions String[] @default([]) // src/lib/health-conditions.ts listesinden
+  birthdayNotifiedFor String? // "2026" — aynı yıl ikinci kez bildirim gitmesin
+  allergies      String? // serbest metin: besin/madde/diğer
+  hasNoAllergies Boolean @default(false) // "Alerjisi yok" açıkça işaretlendi
+  emergencyName     String?
+  emergencyRelation String? // yakınlık derecesi
+  emergencyPhone    String?
   note       String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt

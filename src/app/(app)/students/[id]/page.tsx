@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Baby, HeartPulse } from "lucide-react";
+import { Baby, Cake, HeartPulse, ShieldAlert, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import {
@@ -19,6 +19,17 @@ import {
 import { CourseIcon } from "@/lib/course-icons";
 import { installmentBreakdown } from "@/lib/payments";
 import { HealthConditionsField } from "@/components/health-conditions-field";
+import {
+  BIRTHDAY_SOON_DAYS,
+  birthdayLabel,
+  birthdayNote,
+  daysUntilBirthday,
+} from "@/lib/birthday";
+import {
+  AllergyFields,
+  EmergencyContactCard,
+  EmergencyFields,
+} from "@/components/student-extras";
 import {
   addInstallment,
   deleteInstallment,
@@ -53,6 +64,7 @@ export default async function StudentDetailPage({
   const deleteStudentWithId = deleteStudent.bind(null, id);
   const addInstallmentWithId = addInstallment.bind(null, id);
 
+  const birthdaySoonDays = daysUntilBirthday(student.birthday);
   const breakdowns = student.installments.map(installmentBreakdown);
   const paid = breakdowns.reduce((a, b) => a + b.paid, 0);
   const rest = breakdowns.reduce((a, b) => a + b.pending + b.unpaid, 0);
@@ -68,8 +80,39 @@ export default async function StudentDetailPage({
         action={<Badge value={student.status} />}
       />
 
+      <div className="-mt-4 mb-4 space-y-2">
+        {birthdaySoonDays !== null && birthdaySoonDays <= BIRTHDAY_SOON_DAYS && (
+          <div className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 ring-1 ring-amber-200 px-2.5 py-1.5 text-xs font-medium text-amber-700">
+            <Cake size={13} />
+            Doğum günü {birthdayLabel(student.birthday)} — {birthdayNote(birthdaySoonDays)}
+          </div>
+        )}
+        <EmergencyContactCard
+          name={student.emergencyName}
+          relation={student.emergencyRelation}
+          phone={student.emergencyPhone}
+        />
+        {(student.allergies?.trim() || student.hasNoAllergies) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {student.allergies?.trim() ? (
+              <span className="inline-flex items-start gap-1.5 rounded-lg bg-orange-50 ring-1 ring-orange-200 px-2.5 py-1.5 text-xs text-orange-800">
+                <ShieldAlert size={13} className="shrink-0 mt-px" />
+                <span>
+                  <span className="font-semibold">Alerji:</span> {student.allergies}
+                </span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 ring-1 ring-emerald-200 px-2.5 py-1.5 text-xs font-medium text-emerald-700">
+                <ShieldCheck size={13} />
+                Alerjisi yok
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
       {student.healthConditions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 -mt-4 mb-4">
+        <div className="flex flex-wrap items-center gap-1.5 mb-4">
           <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 mr-1">
             <HeartPulse size={13} />
             Sağlık / Gelişim:
@@ -86,7 +129,7 @@ export default async function StudentDetailPage({
       )}
 
       {student.studentCourses.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 -mt-4 mb-6">
+        <div className="flex flex-wrap items-center gap-1.5 mb-6">
           <span className="text-xs text-slate-400 mr-1">Kurslar:</span>
           {student.studentCourses.map((sc) => (
             <span
@@ -162,6 +205,12 @@ export default async function StudentDetailPage({
               </span>
             </label>
             <HealthConditionsField selected={student.healthConditions} />
+            <AllergyFields allergies={student.allergies} hasNoAllergies={student.hasNoAllergies} />
+            <EmergencyFields
+              name={student.emergencyName}
+              relation={student.emergencyRelation}
+              phone={student.emergencyPhone}
+            />
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>Başlangıç Tarihi</label>

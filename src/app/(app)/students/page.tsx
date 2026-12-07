@@ -15,11 +15,14 @@ import {
 } from "@/components/ui";
 import { CourseChip, CourseIcon } from "@/lib/course-icons";
 import { installmentBreakdown } from "@/lib/payments";
+import { HealthBadge, HealthConditionsField } from "@/components/health-conditions-field";
 import {
-  HealthBadge,
-  HealthConditionsField,
+  AllergyBadge,
+  AllergyFields,
+  BirthdayBadge,
+  EmergencyFields,
   studentNameClass,
-} from "@/components/health-conditions-field";
+} from "@/components/student-extras";
 import {
   addStudentCourse,
   createStudent,
@@ -135,6 +138,8 @@ export default async function StudentsPage({
                   </span>
                 </label>
                 <HealthConditionsField />
+                <AllergyFields />
+                <EmergencyFields />
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelClass}>Başlangıç Tarihi</label>
@@ -142,7 +147,7 @@ export default async function StudentsPage({
                   </div>
                   <div>
                     <label className={labelClass}>Doğum Günü</label>
-                    <input name="birthday" placeholder="gg/aa/yyyy" className={inputClass} />
+                    <input name="birthday" placeholder="gg.aa.yyyy" className={inputClass} />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -247,6 +252,8 @@ export default async function StudentsPage({
                             </span>
                           )}
                           <HealthBadge conditions={s.healthConditions} />
+                          <AllergyBadge allergies={s.allergies} hasNoAllergies={s.hasNoAllergies} />
+                          <BirthdayBadge birthday={s.birthday} />
                           <span className={`font-medium truncate ${studentNameClass(s)}`}>
                             {s.name}
                           </span>
@@ -297,6 +304,8 @@ export default async function StudentsPage({
                           </span>
                         )}
                         <HealthBadge conditions={s.healthConditions} />
+                        <AllergyBadge allergies={s.allergies} hasNoAllergies={s.hasNoAllergies} />
+                        <BirthdayBadge birthday={s.birthday} />
                         <span className={`font-medium truncate ${studentNameClass(s)}`}>
                           {s.name}
                         </span>
@@ -484,6 +493,19 @@ export default async function StudentsPage({
                         </div>
                         <div className="col-span-2 sm:col-span-5">
                           <HealthConditionsField selected={s.healthConditions} />
+                        </div>
+                        <div className="col-span-2 sm:col-span-5">
+                          <AllergyFields
+                            allergies={s.allergies}
+                            hasNoAllergies={s.hasNoAllergies}
+                          />
+                        </div>
+                        <div className="col-span-2 sm:col-span-5">
+                          <EmergencyFields
+                            name={s.emergencyName}
+                            relation={s.emergencyRelation}
+                            phone={s.emergencyPhone}
+                          />
                         </div>
                         <div>
                           <label className={labelClass}>Grup</label>

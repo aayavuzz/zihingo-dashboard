@@ -42,6 +42,11 @@ export async function createStudent(formData: FormData) {
       parentPhone: str(formData, "parentPhone"),
       isPreschool: str(formData, "isPreschool") === "on",
       healthConditions: healthConditions(formData),
+      allergies: str(formData, "allergies") ?? null,
+      hasNoAllergies: str(formData, "hasNoAllergies") === "on",
+      emergencyName: str(formData, "emergencyName") ?? null,
+      emergencyRelation: str(formData, "emergencyRelation") ?? null,
+      emergencyPhone: str(formData, "emergencyPhone") ?? null,
       note: str(formData, "note"),
     },
   });
@@ -54,9 +59,18 @@ export async function updateStudent(id: string, formData: FormData) {
   const name = str(formData, "name");
   if (!name) throw new Error("İsim zorunludur");
 
+  // Doğum günü düzeltilirse o yılın bildirimi yeniden gönderilebilsin.
+  const current = await prisma.student.findUnique({
+    where: { id },
+    select: { birthday: true },
+  });
+  const newBirthday = str(formData, "birthday");
+  const birthdayChanged = (current?.birthday ?? null) !== (newBirthday ?? null);
+
   await prisma.student.update({
     where: { id },
     data: {
+      ...(birthdayChanged ? { birthdayNotifiedFor: null } : {}),
       name,
       status: str(formData, "status") ?? "Aktif",
       age: num(formData, "age"),
@@ -70,6 +84,11 @@ export async function updateStudent(id: string, formData: FormData) {
       parentPhone: str(formData, "parentPhone") ?? null,
       isPreschool: str(formData, "isPreschool") === "on",
       healthConditions: healthConditions(formData),
+      allergies: str(formData, "allergies") ?? null,
+      hasNoAllergies: str(formData, "hasNoAllergies") === "on",
+      emergencyName: str(formData, "emergencyName") ?? null,
+      emergencyRelation: str(formData, "emergencyRelation") ?? null,
+      emergencyPhone: str(formData, "emergencyPhone") ?? null,
       note: str(formData, "note"),
       updatedByEmail: await getActorEmail(),
     },

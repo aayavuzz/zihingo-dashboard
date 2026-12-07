@@ -41,11 +41,3 @@ export function HealthBadge({ conditions, size = 12 }: { conditions: string[]; s
     </span>
   );
 }
-
-/** Sağlık durumu olan öğrencinin adına uygulanan renk. */
-export function studentNameClass(s: { isPreschool: boolean; healthConditions: string[] }) {
-  if (s.healthConditions.length > 0) return "text-rose-700";
-  if (s.isPreschool)
-    return "bg-gradient-to-r from-pink-600 via-purple-600 to-amber-600 bg-clip-text text-transparent";
-  return "text-slate-800";
-}

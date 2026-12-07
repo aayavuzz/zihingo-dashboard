@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { parseTurkeyDateTime, turkeyDateStr, turkeyTimeStr, turkeyWeekdayMon0 } from "@/lib/time";
 import { WEEKDAYS_TR } from "@/lib/calendar";
+import { daysUntilBirthday } from "@/lib/birthday";
 import { sendPushToAll } from "@/lib/push-server";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,43 @@ async function checkDailyScheduleReminder() {
   return { sent, reason: "checked" as const, lessonCount: sessions.length };
 }
 
+// Doğum gününe 1 gün kalan öğrenciler için günde bir kez bildirim.
+// Aynı öğrenciye aynı yıl ikinci kez gitmesin diye birthdayNotifiedFor tutuluyor.
+async function checkBirthdayReminders() {
+  const todayDateStr = turkeyDateStr();
+  const year = todayDateStr.slice(0, 4);
+
+  if (turkeyTimeStr() < "09:00") return { sent: 0, reason: "too-early" as const };
+
+  const students = await prisma.student.findMany({
+    where: {
+      status: { not: "Pasif" },
+      birthday: { not: null },
+      // NOT { x: year } NULL satırları da eler (SQL'de NULL = 'x' sonucu NULL),
+      // bu yüzden "hiç bildirilmemiş" durumu ayrıca belirtiliyor.
+      OR: [{ birthdayNotifiedFor: null }, { birthdayNotifiedFor: { not: year } }],
+    },
+    select: { id: true, name: true, birthday: true },
+  });
+
+  const tomorrow = students.filter((s) => daysUntilBirthday(s.birthday, todayDateStr) === 1);
+  if (tomorrow.length === 0) return { sent: 0, reason: "none-tomorrow" as const };
+
+  const names = tomorrow.map((s) => s.name);
+  await sendPushToAll({
+    title: tomorrow.length === 1 ? "Yarın doğum günü var 🎂" : `Yarın ${tomorrow.length} doğum günü var 🎂`,
+    body: names.slice(0, 4).join(", ") + (names.length > 4 ? ` +${names.length - 4} kişi` : ""),
+    url: "/students",
+  });
+
+  await prisma.student.updateMany({
+    where: { id: { in: tomorrow.map((s) => s.id) } },
+    data: { birthdayNotifiedFor: year },
+  });
+
+  return { sent: tomorrow.length, reason: "sent" as const, names };
+}
+
 // Dışarıdan (GitHub Actions) 5 dakikada bir tetiklenir. Vercel Hobby planında
 // cron job'lar günde 1 kezle sınırlı olduğu için bu kontrolü GitHub Actions
 // üstünden yapıyoruz.
@@ -54,6 +92,7 @@ export async function GET(request: Request) {
   }
 
   const dailySchedule = await checkDailyScheduleReminder();
+  const birthdays = await checkBirthdayReminders();
 
   const now = new Date();
   const windowEnd = new Date(now.getTime() + 5 * 60 * 1000);
@@ -100,5 +139,6 @@ export async function GET(request: Request) {
     upcomingNotified,
     overdueNotified,
     dailySchedule,
+    birthdays,
   });
 }
