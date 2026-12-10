@@ -25,6 +25,7 @@ export default async function DashboardPage() {
         include: { enrollments: { select: { status: true } } },
       }),
       prisma.teacher.findMany({
+        where: { isActive: true },
         orderBy: { name: "asc" },
         include: { _count: { select: { lessons: true } } },
       }),
