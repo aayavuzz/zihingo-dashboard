@@ -364,7 +364,7 @@ function ApptChip({
                   Kaydet
                 </Button>
                 <Link
-                  href="/takip-listesi"
+                  href={`/takip-listesi/${item.id}`}
                   className="text-xs text-brand-600 hover:underline shrink-0"
                 >
                   Talebi aç →

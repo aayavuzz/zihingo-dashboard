@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getActorEmail } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
 import { turkeyDateStr } from "@/lib/time";
@@ -126,4 +127,6 @@ export async function deleteLead(id: string) {
   await prisma.lead.delete({ where: { id } });
   await logAudit({ entity: "Lead", action: "delete", label: lead?.contactName });
   revalidatePath("/takip-listesi");
+  // Detay sayfasından silindiyse silinen kayda geri dönülmesin.
+  redirect("/takip-listesi");
 }
