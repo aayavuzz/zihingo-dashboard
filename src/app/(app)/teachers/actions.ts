@@ -56,12 +56,23 @@ export async function updateTeacher(id: string, formData: FormData) {
   revalidatePath(`/teachers/${id}`);
 }
 
-export async function deleteTeacher(id: string) {
-  const teacher = await prisma.teacher.findUnique({ where: { id } });
-  await prisma.teacher.delete({ where: { id } });
-  await logAudit({ entity: "Teacher", action: "delete", label: teacher?.name });
+/**
+ * Öğretmen silinmiyor: Lesson.teacherId cascade olduğu için silmek tüm ders
+ * ve ödeme geçmişini de götürürdü. Bunun yerine pasife alınıyor.
+ */
+export async function setTeacherActive(id: string, isActive: boolean) {
+  const teacher = await prisma.teacher.update({
+    where: { id },
+    data: { isActive, updatedByEmail: await getActorEmail() },
+  });
+  await logAudit({
+    entity: "Teacher",
+    action: "update",
+    label: `${teacher.name} · ${isActive ? "aktife alındı" : "pasife alındı"}`,
+  });
   revalidatePath("/teachers");
-  redirect("/teachers");
+  revalidatePath(`/teachers/${id}`);
+  revalidatePath("/schedule");
 }
 
 export async function addLesson(teacherId: string, formData: FormData) {

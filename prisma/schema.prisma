@@ -245,6 +245,8 @@ model Teacher {
   phone    String?
   rateType String  @default("PerLesson")
   rate     Float   @default(0)
+  // Ayrılan öğretmen silinmez, pasife alınır: ders ve ödeme geçmişi korunur.
+  isActive Boolean @default(true)
   note     String?
   updatedAt DateTime? @updatedAt
   updatedByEmail String?

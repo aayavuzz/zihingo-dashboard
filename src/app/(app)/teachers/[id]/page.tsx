@@ -18,7 +18,7 @@ import {
 import {
   addLesson,
   deleteLesson,
-  deleteTeacher,
+  setTeacherActive,
   toggleLessonPaid,
   updateTeacher,
 } from "../actions";
@@ -40,7 +40,7 @@ export default async function TeacherDetailPage({
   if (!teacher) notFound();
 
   const updateTeacherWithId = updateTeacher.bind(null, id);
-  const deleteTeacherWithId = deleteTeacher.bind(null, id);
+  const setTeacherActiveWithId = setTeacherActive.bind(null, id, !teacher.isActive);
   const addLessonWithId = addLesson.bind(null, id);
 
   const unpaid = teacher.lessons.filter((l) => !l.paid).reduce((a, l) => a + l.fee, 0);
@@ -56,6 +56,13 @@ export default async function TeacherDetailPage({
         description={`${teacher.rate.toLocaleString("tr-TR")}₺ · ${
           teacher.rateType === "PerHour" ? "saat başına" : "ders başına"
         }`}
+        action={
+          !teacher.isActive ? (
+            <span className="inline-flex items-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-slate-300 px-2.5 py-0.5 text-[11px] font-semibold">
+              Pasif
+            </span>
+          ) : undefined
+        }
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -100,11 +107,16 @@ export default async function TeacherDetailPage({
           <div className="mt-2">
             <LastEditedBy email={teacher.updatedByEmail} date={teacher.updatedAt} />
           </div>
-          <form action={deleteTeacherWithId} className="mt-3">
-            <Button variant="danger" className="w-full">
-              Öğretmeni Sil
+          <form action={setTeacherActiveWithId} className="mt-3">
+            <Button variant={teacher.isActive ? "danger" : "secondary"} className="w-full">
+              {teacher.isActive ? "Pasife Al" : "Yeniden Aktife Al"}
             </Button>
           </form>
+          <p className="mt-1.5 text-[11px] text-slate-400">
+            {teacher.isActive
+              ? "Pasife alınan öğretmen listelerde en altta görünür ve yeni derse atanamaz; geçmiş dersleri ve ödemeleri korunur."
+              : "Bu öğretmen pasif. Aktife alınca yeniden derse atanabilir."}
+          </p>
 
           <div className="mt-5 pt-4 border-t border-slate-100 space-y-2">
             <div className="flex items-center justify-between text-sm">

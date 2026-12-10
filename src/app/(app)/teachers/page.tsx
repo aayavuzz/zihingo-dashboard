@@ -23,6 +23,11 @@ export default async function TeachersPage() {
     orderBy: { name: "asc" },
   });
 
+  // Pasif öğretmenler en altta.
+  const sortedTeachers = [...teachers].sort(
+    (a, b) => Number(b.isActive) - Number(a.isActive)
+  );
+
   return (
     <div>
       <PageHeader
@@ -84,7 +89,7 @@ export default async function TeachersPage() {
               </tr>
             </thead>
             <tbody>
-              {teachers.map((t) => {
+              {sortedTeachers.map((t) => {
                 const unpaid = t.lessons
                   .filter((l) => !l.paid)
                   .reduce((a, l) => a + l.fee, 0);
@@ -92,10 +97,18 @@ export default async function TeachersPage() {
                   .filter((l) => l.paid)
                   .reduce((a, l) => a + l.fee, 0);
                 return (
-                  <tr key={t.id} className="hover:bg-slate-50">
+                  <tr key={t.id} className={`hover:bg-slate-50 ${t.isActive ? "" : "opacity-60"}`}>
                     <Td className="font-medium text-slate-800">
-                      <Link href={`/teachers/${t.id}`} className="hover:text-brand-600">
+                      <Link
+                        href={`/teachers/${t.id}`}
+                        className="hover:text-brand-600 inline-flex items-center gap-2"
+                      >
                         {t.name}
+                        {!t.isActive && (
+                          <span className="inline-flex items-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-slate-300 px-2 py-0.5 text-[10px] font-semibold">
+                            Pasif
+                          </span>
+                        )}
                       </Link>
                     </Td>
                     <Td>

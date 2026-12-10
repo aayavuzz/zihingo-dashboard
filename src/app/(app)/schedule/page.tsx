@@ -213,7 +213,7 @@ export default async function SchedulePage({
   );
 }
 
-type Teacher = { id: string; name: string; rate: number; rateType: string };
+type Teacher = { id: string; name: string; rate: number; rateType: string; isActive: boolean };
 type Group = { id: string; name: string };
 type StudentOpt = { id: string; name: string };
 type CourseOpt = { id: string; name: string; color: string; icon: string };
@@ -366,11 +366,13 @@ function AddSessionForm({
           <label className={labelClass}>Öğretmen</label>
           <select name="teacherId" className={inputClass} defaultValue="">
             <option value="">Atanmadı</option>
-            {teachers.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
+            {teachers
+              .filter((t) => t.isActive)
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
           </select>
         </div>
         <div>
@@ -477,11 +479,14 @@ function SessionEditForm({
               defaultValue={session.teacherId ?? ""}
             >
               <option value="">Atanmadı</option>
-              {teachers.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
+              {teachers
+                .filter((t) => t.isActive || t.id === session.teacherId)
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                    {t.isActive ? "" : " (pasif)"}
+                  </option>
+                ))}
             </select>
           </div>
           <div>
