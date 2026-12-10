@@ -101,8 +101,10 @@ export default async function RandevularPage({
         id: true,
         contactName: true,
         studentName: true,
-        phone: true,
         status: true,
+        type: true,
+        age: true,
+        grade: true,
         appointmentDate: true,
         appointmentTime: true,
       },
@@ -127,7 +129,16 @@ export default async function RandevularPage({
         date: toISO(l.appointmentDate),
         time: normalizeTime(l.appointmentTime),
         title: l.contactName ?? l.studentName ?? "İsimsiz talep",
-        note: [l.studentName && `Öğrenci: ${l.studentName}`, l.phone].filter(Boolean).join(" · ") || null,
+        // Telefon yerine çocuğa dair özet: ad, yaş, sınıf ve varsa özel durum.
+        note:
+          [
+            l.studentName && `Öğrenci: ${l.studentName}`,
+            l.age && `${l.age} yaş`,
+            l.grade && `${l.grade}. sınıf`,
+            l.type === "OkulOncesi" && "Okul Öncesi",
+          ]
+            .filter(Boolean)
+            .join(" · ") || null,
         leadStatus: l.status,
       }))
       .filter((i) => i.date),
