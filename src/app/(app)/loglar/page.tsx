@@ -24,7 +24,16 @@ const actionLabels: Record<string, { text: string; tone: string }> = {
   delete: { text: "Sildi", tone: "text-rose-600 bg-rose-50 ring-rose-600/15" },
 };
 
-const rowCols = "grid grid-cols-[150px_120px_140px_1fr] items-center gap-3";
+const rowCols =
+  "grid grid-cols-[150px_120px_130px_minmax(150px,0.8fr)_1fr] items-center gap-3";
+
+function Avatar({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand-100 text-brand-700 text-[10px] font-bold shrink-0">
+      {label.charAt(0).toUpperCase()}
+    </span>
+  );
+}
 
 export default async function LoglarPage({
   searchParams,
@@ -36,11 +45,21 @@ export default async function LoglarPage({
 
   const { entity } = await searchParams;
 
-  const logs = await prisma.auditLog.findMany({
-    where: entity ? { entity } : undefined,
-    orderBy: { createdAt: "desc" },
-    take: 300,
-  });
+  const [logs, users] = await Promise.all([
+    prisma.auditLog.findMany({
+      where: entity ? { entity } : undefined,
+      orderBy: { createdAt: "desc" },
+      take: 300,
+    }),
+    prisma.user.findMany({ select: { email: true, name: true } }),
+  ]);
+
+  // Hesabı adıyla göster; adı girilmemişse ya da kullanıcı silinmişse e-postaya düş.
+  const userNames = new Map(
+    users.filter((u) => u.name?.trim()).map((u) => [u.email, u.name!.trim()])
+  );
+  const accountOf = (email?: string | null) =>
+    email ? (userNames.get(email) ?? email) : null;
 
   const entityOptions = Object.keys(entityLabels);
 
@@ -83,42 +102,74 @@ export default async function LoglarPage({
         ) : (
           <div>
             <div
-              className={`${rowCols} px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wide`}
+              className={`hidden sm:grid ${rowCols} px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wide`}
             >
               <span>Tarih / Saat</span>
               <span>İşlem</span>
               <span>Varlık</span>
+              <span>Hesap</span>
               <span>Detay</span>
             </div>
             {logs.map((l) => {
               const a = actionLabels[l.action] ?? { text: l.action, tone: "text-slate-600 bg-slate-50 ring-slate-600/15" };
-              return (
-                <div
-                  key={l.id}
-                  className={`${rowCols} px-4 py-2.5 text-sm border-b border-slate-100 last:border-b-0`}
+              const account = accountOf(l.actorEmail);
+              const dateLabel = l.createdAt.toLocaleString("tr-TR", {
+                timeZone: "Europe/Istanbul",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              const badge = (
+                <span
+                  className={`inline-flex items-center justify-center w-fit px-2 py-0.5 rounded-full text-[11px] font-semibold ring-1 ${a.tone}`}
                 >
-                  <span className="text-slate-500 text-xs">
-                    {l.createdAt.toLocaleString("tr-TR", {
-                      timeZone: "Europe/Istanbul",
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                  <span
-                    className={`inline-flex items-center justify-center w-fit px-2 py-0.5 rounded-full text-[11px] font-semibold ring-1 ${a.tone}`}
-                  >
-                    {a.text}
-                  </span>
-                  <span className="text-slate-600 text-xs">
-                    {entityLabels[l.entity] ?? l.entity}
-                  </span>
-                  <span className="text-slate-700 truncate" title={l.label ?? ""}>
-                    {l.label ?? "—"}
-                    <span className="text-slate-400"> · {l.actorEmail ?? "bilinmiyor"}</span>
-                  </span>
+                  {a.text}
+                </span>
+              );
+              const accountCell = account ? (
+                <span
+                  className="inline-flex items-center gap-1.5 min-w-0"
+                  title={l.actorEmail ?? ""}
+                >
+                  <Avatar label={account} />
+                  <span className="text-xs font-medium text-slate-700 truncate">{account}</span>
+                </span>
+              ) : (
+                <span className="text-xs text-slate-400">bilinmiyor</span>
+              );
+
+              return (
+                <div key={l.id} className="border-b border-slate-100 last:border-b-0">
+                  {/* Mobil kart görünümü */}
+                  <div className="sm:hidden px-4 py-3 flex flex-col gap-1.5 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      {badge}
+                      <span className="text-[11px] text-slate-400">{dateLabel}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs">
+                      {accountCell}
+                      <span className="text-slate-300">·</span>
+                      <span className="text-slate-500">
+                        {entityLabels[l.entity] ?? l.entity}
+                      </span>
+                    </div>
+                    {l.label && <div className="text-xs text-slate-600">{l.label}</div>}
+                  </div>
+
+                  {/* Masaüstü tablo görünümü */}
+                  <div className={`hidden sm:grid ${rowCols} px-4 py-2.5 text-sm`}>
+                    <span className="text-slate-500 text-xs">{dateLabel}</span>
+                    {badge}
+                    <span className="text-slate-600 text-xs">
+                      {entityLabels[l.entity] ?? l.entity}
+                    </span>
+                    {accountCell}
+                    <span className="text-slate-700 truncate" title={l.label ?? ""}>
+                      {l.label ?? "—"}
+                    </span>
+                  </div>
                 </div>
               );
             })}
