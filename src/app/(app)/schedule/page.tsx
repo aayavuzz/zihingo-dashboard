@@ -143,6 +143,15 @@ export default async function SchedulePage({
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-4 text-xs text-slate-500">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-amber-400 ring-1 ring-amber-500/30" />
+          Telafi dersi (öğretmen ücret almaz)
+        </span>
+        <span className="hidden sm:inline text-slate-300">·</span>
+        <span className="hidden sm:inline">Diğer renkler kurun rengidir</span>
+      </div>
+
       <div className="flex items-center justify-between gap-4 mb-6">
         <h1 className="text-[1.35rem] font-bold text-slate-900 tracking-tight">{title}</h1>
         <div className="flex items-center gap-1.5">
@@ -234,7 +243,7 @@ type SessionWithRel = {
   durationHrs: number;
   updatedAt: Date;
   updatedByEmail: string | null;
-  lessons: { id: string; date: string; fee: number; paid: boolean }[];
+  lessons: { id: string; date: string; fee: number; paid: boolean; isMakeup: boolean }[];
 };
 type SessionsForDate = (date: Date) => SessionWithRel[];
 
@@ -663,23 +672,37 @@ function SessionChip({
   compact?: boolean;
 }) {
   const dateISO = formatISODate(date);
-  const dotStyle = session.course
+  // O güne telafi olarak işlenmiş ders varsa chip amber renkte gösterilir.
+  const isMakeup = session.lessons.some((l) => l.date === dateISO && l.isMakeup);
+  const dotStyle = session.course && !isMakeup
     ? { backgroundColor: session.course.color }
     : undefined;
-  const dotClass = session.course
-    ? ""
-    : session.teacher
-      ? "bg-brand-500"
-      : "bg-slate-400";
+  const dotClass = isMakeup
+    ? "bg-amber-500"
+    : session.course
+      ? ""
+      : session.teacher
+        ? "bg-brand-500"
+        : "bg-slate-400";
   return (
     <details className="group/chip relative">
       <summary
-        className={`list-none cursor-pointer flex items-center gap-1 rounded px-1 py-0.5 hover:bg-slate-100 ${
+        className={`list-none cursor-pointer flex items-center gap-1 rounded px-1 py-0.5 ${
           compact ? "text-[11px]" : "text-xs"
+        } ${
+          isMakeup
+            ? "bg-amber-50 ring-1 ring-amber-300 hover:bg-amber-100"
+            : "hover:bg-slate-100"
         }`}
+        title={isMakeup ? "Telafi dersi — öğretmen ücret almaz" : undefined}
       >
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} style={dotStyle} />
-        <span className="truncate text-slate-700">{session.title}</span>
+        <span className={`truncate ${isMakeup ? "text-amber-800" : "text-slate-700"}`}>
+          {session.title}
+        </span>
+        {isMakeup && (
+          <span className="shrink-0 text-[10px] font-semibold text-amber-600">Telafi</span>
+        )}
         {!compact && <span className="text-slate-400 shrink-0">{session.time}</span>}
       </summary>
       <Card className="absolute left-0 top-full mt-1 w-80 p-4 z-30 text-left">
