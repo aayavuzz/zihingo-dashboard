@@ -115,6 +115,8 @@ model Course {
 
   enrollments StudentCourse[]
   sessions    ScheduleSession[]
+  // Bir kura birden fazla öğretmen girebilir, bir öğretmen birden fazla kur verebilir.
+  teachers    Teacher[]
 }
 
 // Bir öğrencinin aldığı/tamamladığı kurlar, sıralı (en son eklenen sonda)
@@ -253,6 +255,7 @@ model Teacher {
 
   lessons          Lesson[]
   scheduleSessions ScheduleSession[]
+  courses          Course[]
 }
 
 model Lesson {

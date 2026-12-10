@@ -10,6 +10,12 @@ function str(formData: FormData, key: string) {
   return typeof v === "string" && v.trim() !== "" ? v.trim() : undefined;
 }
 
+function teacherIds(formData: FormData) {
+  return formData
+    .getAll("teacherIds")
+    .filter((v): v is string => typeof v === "string" && v.trim() !== "");
+}
+
 export async function createCourse(formData: FormData) {
   const name = str(formData, "name");
   if (!name) throw new Error("Kur adı zorunludur");
@@ -19,12 +25,14 @@ export async function createCourse(formData: FormData) {
       name,
       color: str(formData, "color") ?? "#502e9f",
       icon: str(formData, "icon") ?? "BookOpen",
+      teachers: { connect: teacherIds(formData).map((id) => ({ id })) },
     },
   });
   await logAudit({ entity: "Course", action: "create", label: name });
 
   revalidatePath("/courses");
   revalidatePath("/students");
+  revalidatePath("/teachers");
 }
 
 export async function updateCourse(courseId: string, formData: FormData) {
@@ -37,6 +45,8 @@ export async function updateCourse(courseId: string, formData: FormData) {
       name,
       color: str(formData, "color") ?? "#502e9f",
       icon: str(formData, "icon") ?? "BookOpen",
+      // set: işaretlenmeyenlerin bağlantısı kalkar, işaretlenenler kurulur.
+      teachers: { set: teacherIds(formData).map((id) => ({ id })) },
       updatedByEmail: await getActorEmail(),
     },
   });
@@ -44,6 +54,7 @@ export async function updateCourse(courseId: string, formData: FormData) {
 
   revalidatePath("/courses");
   revalidatePath("/students");
+  revalidatePath("/teachers");
 }
 
 export async function deleteCourse(courseId: string) {
@@ -52,4 +63,5 @@ export async function deleteCourse(courseId: string) {
   await logAudit({ entity: "Course", action: "delete", label: course?.name });
   revalidatePath("/courses");
   revalidatePath("/students");
+  revalidatePath("/teachers");
 }

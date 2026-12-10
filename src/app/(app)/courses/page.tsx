@@ -12,16 +12,30 @@ import {
 } from "@/components/ui";
 import { CourseIcon, IconPicker } from "@/lib/course-icons";
 import { createCourse, deleteCourse, updateCourse } from "./actions";
+import {
+  CourseTeacherChips,
+  CourseTeachersField,
+} from "@/components/course-teachers-field";
 
 export const dynamic = "force-dynamic";
 
-const rowCols = "grid grid-cols-[40px_1fr_120px_28px] items-center gap-3";
+const rowCols =
+  "grid grid-cols-[40px_minmax(140px,1fr)_minmax(160px,1.4fr)_110px_28px] items-center gap-3";
 
 export default async function CoursesPage() {
-  const courses = await prisma.course.findMany({
-    orderBy: { name: "asc" },
-    include: { _count: { select: { enrollments: true } } },
-  });
+  const [courses, teachers] = await Promise.all([
+    prisma.course.findMany({
+      orderBy: { name: "asc" },
+      include: {
+        _count: { select: { enrollments: true } },
+        teachers: { orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } },
+      },
+    }),
+    prisma.teacher.findMany({
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, isActive: true },
+    }),
+  ]);
 
   return (
     <div>
@@ -33,7 +47,7 @@ export default async function CoursesPage() {
             <summary className="list-none">
               <SummaryButton variant="primary">+ Kur Ekle</SummaryButton>
             </summary>
-            <Card className="absolute right-0 mt-2 w-[26rem] p-4 z-10">
+            <Card className="absolute right-0 mt-2 w-[32rem] max-w-[calc(100vw-2rem)] p-4 z-10">
               <form action={createCourse} className="space-y-3">
                 <div className="flex gap-3">
                   <div className="flex-1">
@@ -54,6 +68,7 @@ export default async function CoursesPage() {
                   <label className={labelClass}>İkon</label>
                   <IconPicker name="icon" defaultValue="BookOpen" />
                 </div>
+                <CourseTeachersField teachers={teachers} />
                 <Button variant="primary" className="w-full">
                   Kaydet
                 </Button>
@@ -73,6 +88,7 @@ export default async function CoursesPage() {
             >
               <span />
               <span>Kur Adı</span>
+              <span>Öğretmenler</span>
               <span>Öğrenci Sayısı</span>
               <span />
             </div>
@@ -91,6 +107,7 @@ export default async function CoursesPage() {
                       <CourseIcon name={c.icon} size={14} />
                     </span>
                     <span className="font-medium text-slate-800">{c.name}</span>
+                    <CourseTeacherChips teachers={c.teachers} />
                     <span className="text-slate-500">{c._count.enrollments} öğrenci</span>
                     <ChevronDown
                       size={16}
@@ -123,6 +140,10 @@ export default async function CoursesPage() {
                         <label className={labelClass}>İkon</label>
                         <IconPicker name="icon" defaultValue={c.icon} />
                       </div>
+                      <CourseTeachersField
+                        teachers={teachers}
+                        selectedIds={c.teachers.map((t) => t.id)}
+                      />
                       <div className="flex items-center gap-3 pt-1">
                         <Button variant="primary">Kaydet</Button>
                         <LastEditedBy email={c.updatedByEmail} date={c.updatedAt} />
